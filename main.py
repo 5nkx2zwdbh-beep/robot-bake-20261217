@@ -14,11 +14,19 @@ import shutil
 from pathlib import Path
 
 
-def main():
+def load_picture():
+    # The picture ships beside this file in the repository.
     picture = Path(__file__).resolve().parent / "entry.jpg"
     data = picture.read_bytes()
+    # A real JPEG starts with the FF D8 marker.
     assert data[:2] == b"\xff\xd8", "real JPEG"
+    # Full 1024x1024 picture, never a thumbnail.
     assert len(data) > 100000, "full picture, no thumbnail"
+    return picture, data
+
+
+def main():
+    picture, data = load_picture()
     out = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
     out.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(picture, out / "entry.jpg")
